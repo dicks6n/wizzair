@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Log in - Wizz Air{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-shell { 
+        display: flex; justify-content: center; align-items: center; 
+        min-height: calc(100vh - 80px); 
+        padding: 120px 20px 60px; 
+        background-color: #fdf2f9; 
+    }
+    
+    .auth-card { 
+        background: #ffffff; 
+        width: 100%; max-width: 440px; 
+        padding: 40px; 
+        border-radius: 12px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+        border: 1px solid #e5e7eb;
+        color: #333;
+    }
+    
+    .auth-card h1 { 
+        font-size: 24px; color: #1a202c; 
+        margin-bottom: 8px; font-weight: 800; 
+        text-align: center;
+    }
+    
+    .auth-card p.subtitle { 
+        text-align: center; color: #666; 
+        font-size: 15px; margin-bottom: 30px; 
+    }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: #333; margin-bottom: 8px; }
+    .form-group input { width: 100%; padding: 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; color: #333; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus { border-color: #C6007E; box-shadow: 0 0 0 1px #C6007E; }
+
+    .btn-submit { 
+        display: block; width: 100%; 
+        padding: 16px; background: #C6007E; 
+        color: #fff; border: none; 
+        border-radius: 8px; font-size: 16px; 
+        font-weight: 800; cursor: pointer; 
+        transition: background 0.2s; 
+        margin-top: 10px;
+    }
+    .btn-submit:hover { background: #9E005E; }
+
+    .auth-links { margin-top: 24px; text-align: center; font-size: 15px; color: #555; }
+    .auth-links a { color: #C6007E; font-weight: 700; text-decoration: none; }
+    .auth-links a:hover { text-decoration: underline; }
+
+    .alert-error { 
+        background: #fee2e2; color: #991b1b; 
+        padding: 12px 16px; border-radius: 8px; 
+        font-size: 14px; margin-bottom: 20px; 
+        text-align: center; list-style: none; font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+    <div class="auth-card">
+        <h1>Welcome back</h1>
+        <p class="subtitle">Log in to track your claims and manage your account.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-error">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="login">Email Address</label>
+                <input type="text" name="login" id="login" placeholder="john@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-submit">Log in</button>
+        </form>
+
+        <div class="auth-links">
+            Don't have an account? <a href="{% url 'signup' %}">Sign up</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

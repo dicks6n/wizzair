@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign up - Wizz Air{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-shell { 
+        display: flex; justify-content: center; align-items: center; 
+        min-height: calc(100vh - 80px); 
+        padding: 120px 20px 60px; 
+        background-color: #fdf2f9; 
+    }
+    
+    .auth-card { 
+        background: #ffffff; 
+        width: 100%; max-width: 480px; 
+        padding: 40px; 
+        border-radius: 12px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+        border: 1px solid #e5e7eb;
+        color: #333;
+    }
+    
+    .auth-card h1 { font-size: 24px; color: #1a202c; margin-bottom: 8px; font-weight: 800; text-align: center; }
+    .auth-card p.subtitle { text-align: center; color: #666; font-size: 15px; margin-bottom: 30px; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: #333; margin-bottom: 8px; }
+    .form-group input { width: 100%; padding: 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; color: #333; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus { border-color: #C6007E; box-shadow: 0 0 0 1px #C6007E; }
+
+    .btn-submit { display: block; width: 100%; padding: 16px; background: #C6007E; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 800; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+    .btn-submit:hover { background: #9E005E; }
+
+    .auth-links { margin-top: 24px; text-align: center; font-size: 15px; color: #555; }
+    .auth-links a { color: #C6007E; font-weight: 700; text-decoration: none; }
+    .auth-links a:hover { text-decoration: underline; }
+
+    .alert-error { background: #fee2e2; color: #991b1b; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; text-align: center; list-style: none; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+    <div class="auth-card">
+        <h1>Create an account</h1>
+        <p class="subtitle">Join Wizz Air to claim up to €600 for disrupted flights.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-error">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="fullname">Full Name</label>
+                <input type="text" name="fullname" id="fullname" placeholder="John Doe" value="{{ form.fullname|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email" placeholder="john@example.com" value="{{ form.email|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number (Optional)</label>
+                <input type="tel" name="phone" id="phone" placeholder="+1 234 567 8900" value="{{ form.phone|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" placeholder="Minimum 6 characters" required minlength="6">
+            </div>
+            <div class="form-group">
+                <label for="confirm">Confirm Password</label>
+                <input type="password" name="confirm" id="confirm" placeholder="Re-enter your password" required minlength="6">
+            </div>
+            <button type="submit" class="btn-submit">Sign up</button>
+        </form>
+
+        <div class="auth-links">
+            Already have an account? <a href="{% url 'login' %}">Log in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

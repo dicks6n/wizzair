@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Claim Hub — Norse Atlantic{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hub-shell { max-width: 1400px; margin: 0 auto; padding: 120px 24px 60px; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat { background: #ffffff; border-radius: 8px; padding: 24px; position: relative; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    .stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent, #333); }
+    .stat .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 8px; font-weight: 700; }
+    .stat .value { font-size: 32px; font-weight: 800; color: #1a202c; }
+    .stat .sub { font-size: 13px; color: #999; margin-top: 4px; }
+
+    .filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; background: #ffffff; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    .filters input, .filters select { padding: 10px 14px; background: #f5f7f9; border: 1px solid #d1d5db; border-radius: 4px; color: #333; font-size: 14px; outline: none; font-family: inherit; }
+    .filters input:focus, .filters select:focus { border-color: #0033a0; }
+    .filters input[type="text"] { flex: 1; min-width: 260px; }
+
+    .claims-table { width: 100%; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    .claims-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .claims-table th { text-align: left; padding: 16px; background: #f8f9fa; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #555; font-weight: 700; border-bottom: 2px solid #e5e7eb; }
+    .claims-table td { padding: 16px; border-bottom: 1px solid #e5e7eb; color: #333; vertical-align: middle; }
+    .claims-table tr:hover { background: #fcfcfc; cursor: pointer; }
+
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .badge.pending   { background: #fef3c7; color: #92400e; }
+    .badge.approved  { background: #dcfce7; color: #166534; }
+    .badge.rejected  { background: #fee2e2; color: #991b1b; }
+    .badge.eligible  { background: #dbeafe; color: #1e40af; }
+    .badge.cancelled { background: #f1f5f9; color: #475569; }
+    .badge.type-badge { background: #eff6ff; color: #0033a0; text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 1000; padding: 24px; overflow-y: auto; }
+    .modal-backdrop.on { display: block; }
+    .modal { max-width: 900px; margin: 60px auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .modal-header { padding: 20px 24px; background: #0033a0; display: flex; justify-content: space-between; align-items: center; color: #fff; }
+    .modal-header h2 { margin: 0; font-size: 20px; font-weight: 700; }
+    .modal-close { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+    .modal-body { padding: 24px; max-height: 70vh; overflow-y: auto; }
+    .detail-section { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #e5e7eb; }
+    .detail-section h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin: 0 0 14px; font-weight: 700; }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .detail-item { padding: 12px; background: #f5f7f9; border-radius: 4px; border: 1px solid #e5e7eb; }
+    .detail-item .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #888; margin-bottom: 4px; font-weight: 600; }
+    .detail-item .v { font-size: 15px; color: #1a202c; font-weight: 600; }
+
+    .modal-footer { padding: 16px 24px; background: #f8f9fa; border-top: 1px solid #e5e7eb; display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+    .modal-footer input[type="number"] { padding: 10px 14px; background: #fff; border: 2px solid #d1d5db; border-radius: 4px; color: #333; font-size: 16px; font-weight: 700; width: 140px; outline: none; }
+    .modal-footer input[type="number"]:focus { border-color: #0033a0; }
+    
+    .btn { padding: 10px 20px; border: none; border-radius: 4px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+    .btn:hover { opacity: 0.85; }
+    .btn-update { background: #3b82f6; color: #fff; }
+    .btn-approve { background: #16a34a; color: #fff; }
+    .btn-reject  { background: #dc2626; color: #fff; }
+    .btn-ghost   { background: #fff; color: #555; border: 1px solid #d1d5db; }
+
+    @media (max-width: 900px) {
+        .claims-table { overflow-x: auto; display: block; }
+        .claims-table table { min-width: 800px; }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+<div class="hub-shell">
+    <div class="stats">
+        <div class="stat" style="--accent: #0033a0;">
+            <div class="label">Total Claims</div>
+            <div class="value">{{ total_claims }}</div>
+            <div class="sub">All submissions</div>
+        </div>
+        <div class="stat" style="--accent: #f59e0b;">
+            <div class="label">Pending</div>
+            <div class="value">{{ pending_claims }}</div>
+            <div class="sub">Awaiting review</div>
+        </div>
+        <div class="stat" style="--accent: #16a34a;">
+            <div class="label">Approved</div>
+            <div class="value">{{ approved_claims }}</div>
+            <div class="sub">Ready for payout</div>
+        </div>
+        <div class="stat" style="--accent: #0033a0;">
+            <div class="label">Total Refunded €</div>
+            <div class="value">€{{ total_amount|floatformat:0 }}</div>
+            <div class="sub">Approved refunds</div>
+        </div>
+    </div>
+
+    <div class="filters">
+        <input type="text" id="filter-search" placeholder="Search by claim ID, name, email, booking no, airports…">
+        <select id="filter-type">
+            <option value="">All types</option>
+            <option value="Flight Delayed">Flight Delayed</option>
+            <option value="Flight Cancelled">Flight Cancelled</option>
+            <option value="Missed Connection">Missed Connection</option>
+            <option value="Denied Boarding">Denied Boarding</option>
+            <option value="Baggage Claim">Baggage Claim</option>
+        </select>
+        <select id="filter-status">
+            <option value="">All statuses</option>
+            <option value="Pending review">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+    </div>
+
+    <div class="claims-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Type</th>
+                    <th>Customer</th>
+                    <th>Route</th>
+                    <th>Flight Date</th>
+                    <th>Eligible</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody id="claims-body">
+            {% for c in claims %}
+                <tr data-claim-pk="{{ c.pk }}"
+                    data-search="{{ c.claim_id|default:'' }} {{ c.fullname|default:''|lower }} {{ c.email|default:''|lower }} {{ c.booking_no|default:'' }} {{ c.from_iata|default:'' }} {{ c.to_iata|default:'' }}"
+                    data-type="{{ c.get_claim_type_display }}"
+                    data-status="{{ c.get_status_display }}">
+                    <td style="font-weight: 700; color: #0033a0;">{{ c.claim_id|default:"—" }}</td>
+                    <td><span class="badge type-badge">{{ c.get_claim_type_display }}</span></td>
+                    <td>{{ c.fullname|default:"Guest" }}</td>
+                    <td>{{ c.from_iata|default:"?" }} → {{ c.to_iata|default:"?" }}</td>
+                    <td>{{ c.flight_date|date:"M j, Y"|default:"—" }}</td>
+                    <td style="font-weight: 700; color: #16a34a;">{% if c.eligible_amount %}€{{ c.eligible_amount }}{% else %}—{% endif %}</td>
+                    <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
+                    <td style="color: #888; font-size: 13px;">{{ c.created_at|date:"M j, H:i" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" style="padding: 40px; text-align: center; color: #888;">No claims yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="m-title">Claim</h2>
+                <div style="font-size: 14px; color: #93c5fd; margin-top: 4px;" id="m-claimid">—</div>
+            </div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="m-body">Loading…</div>
+        <div class="modal-footer">
+            <label style="font-size: 14px; font-weight: 700; color: #333; margin-right: auto;">Update Refund Amount:</label>
+            <input type="number" id="m-amount" placeholder="€ 0.00" step="0.01" min="0">
+            <button class="btn btn-update" onclick="updateAmount()">💾 Save Amount</button>
+            <button class="btn btn-reject" onclick="setClaimStatus('rejected')">Reject</button>
+            <button class="btn btn-approve" onclick="setClaimStatus('approved')">Approve</button>
+            <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const CSRF = (document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/) || [])[1] || '';
+    const backdrop = document.getElementById('modal-backdrop');
+    const mBody = document.getElementById('m-body');
+    const mTitle = document.getElementById('m-title');
+    const mClaimId = document.getElementById('m-claimid');
+    const mAmount = document.getElementById('m-amount');
+    let currentPk = null;
+    let currentStatus = 'pending';
+
+    document.querySelectorAll('tr[data-claim-pk]').forEach(tr => {
+        tr.addEventListener('click', () => openClaim(tr.dataset.claimPk));
+    });
+
+    async function openClaim(pk) {
+        currentPk = pk;
+        backdrop.classList.add('on');
+        mBody.innerHTML = '<div style="text-align:center;padding:40px;color:#888;">Loading…</div>';
+
+        try {
+            const res = await fetch(`/staff/hub/claim/${pk}/json/`);
+            const data = await res.json();
+            if (!data.ok) throw new Error('Failed to load');
+
+            const c = data.claim;
+            mTitle.textContent = `${c.claim_type} — ${c.fullname}`;
+            mClaimId.textContent = `${c.claim_id} · ${c.status}`;
+            mAmount.value = c.eligible_amount || '';
+            currentStatus = c.status_raw;
+
+            let html = `
+                <div class="detail-section">
+                    <h3>👤 Passenger</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="k">Full Name</div><div class="v">${c.fullname}</div></div>
+                        <div class="detail-item"><div class="k">Email</div><div class="v">${c.email}</div></div>
+                        <div class="detail-item"><div class="k">Phone</div><div class="v">${c.phone}</div></div>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h3>✈️ Airline & Booking</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="k">Airline</div><div class="v">${c.airline}</div></div>
+                        <div class="detail-item"><div class="k">Booking No</div><div class="v mono">${c.booking_no}</div></div>
+                        <div class="detail-item"><div class="k">Flight Date</div><div class="v">${c.flight_date}</div></div>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h3>🛫 Departure & Arrival</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="k">From</div><div class="v">${c.from_iata} - ${c.from_name}</div></div>
+                        <div class="detail-item"><div class="k">To</div><div class="v">${c.to_iata} - ${c.to_name}</div></div>
+                        <div class="detail-item"><div class="k">Distance</div><div class="v">${c.route_distance ? c.route_distance.toLocaleString() + ' km' : '—'}</div></div>
+                    </div>
+                </div>
+            `;
+
+            mBody.innerHTML = html;
+        } catch (err) {
+            mBody.innerHTML = `<div style="color:#dc2626;padding:20px;">Could not load claim: ${err.message}</div>`;
+        }
+    }
+
+    async function updateAmount() {
+        if (!currentPk) return;
+        const amount = mAmount.value;
+        
+        const body = new FormData();
+        body.append('amount', amount);
+        body.append('status', currentStatus);
+
+        try {
+            const res = await fetch(`/staff/claim/${currentPk}/approve/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': CSRF },
+                body,
+            });
+            const data = await res.json();
+            if (data.ok) {
+                alert('Amount updated successfully!');
+                location.reload();
+            } else {
+                alert(data.error || 'Failed to update amount');
+            }
+        } catch (err) {
+            alert('Failed: ' + err.message);
+        }
+    }
+
+    async function setClaimStatus(status) {
+        if (!currentPk) return;
+        const amount = mAmount.value;
+        const body = new FormData();
+        body.append('status', status);
+        if (amount) body.append('amount', amount);
+
+        try {
+            const res = await fetch(`/staff/claim/${currentPk}/approve/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': CSRF },
+                body,
+            });
+            const data = await res.json();
+            if (data.ok) {
+                closeModal();
+                location.reload();
+            } else {
+                alert(data.error || 'Failed to update claim');
+            }
+        } catch (err) {
+            alert('Failed: ' + err.message);
+        }
+    }
+
+    function closeModal() {
+        backdrop.classList.remove('on');
+        currentPk = null;
+    }
+
+    function applyFilters() {
+        const q = document.getElementById('filter-search').value.toLowerCase().trim();
+        const type = document.getElementById('filter-type').value;
+        const status = document.getElementById('filter-status').value;
+
+        document.querySelectorAll('#claims-body tr[data-claim-pk]').forEach(tr => {
+            let show = true;
+            if (q && !tr.dataset.search.toLowerCase().includes(q)) show = false;
+            if (type && tr.dataset.type !== type) show = false;
+            if (status && tr.dataset.status !== status) show = false;
+            tr.style.display = show ? '' : 'none';
+        });
+    }
+
+    ['filter-search', 'filter-type', 'filter-status'].forEach(id => {
+        document.getElementById(id).addEventListener('input', applyFilters);
+        document.getElementById(id).addEventListener('change', applyFilters);
+    });
+</script>
+{% endblock %}

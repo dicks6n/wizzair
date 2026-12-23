@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Air Passenger Rights - Wizz Air{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-banner { 
+        position: relative; background: linear-gradient(135deg, #C6007E 0%, #8A0058 100%);
+        text-align: center; padding: 80px 60px; min-height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .hero-card { width: 100%; max-width: 860px; text-align: left; position: relative; z-index: 5; }
+    .hero-card .hero-eyebrow { color:#fff; font-size:14px; font-weight: 700; letter-spacing:1px; text-transform: uppercase; margin-bottom:12px; opacity: 0.8; }
+    .hero-card h1 { color:#fff; font-size:42px; font-weight: 800; line-height:1.15; margin-bottom:16px; }
+    .hero-card p { color:rgba(255,255,255,.9); font-size:18px; line-height:1.5; margin-bottom:0; }
+
+    .main-container { display: flex; justify-content: center; padding: 0 60px 80px 60px; margin-top:-40px; position: relative; z-index: 6; width: 100%; }
+    .content-card { background: #ffffff; width: 100%; max-width: 980px; padding: 48px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); color: #333; }
+    
+    .content-card h2 { font-size: 24px; color: #C6007E; margin-top: 35px; margin-bottom: 15px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; font-weight: 800; }
+    .content-card h2:first-of-type { margin-top: 0; }
+    .content-card h3 { font-size: 18px; color: #1a202c; margin-top: 25px; margin-bottom: 10px; font-weight: 700; }
+    .content-card p { font-size: 15px; line-height: 1.6; margin-bottom: 15px; color: #555; }
+    .content-card ul { margin-bottom: 20px; padding-left: 20px; }
+    .content-card ul li { font-size: 15px; line-height: 1.6; margin-bottom: 8px; color: #555; }
+
+    .table-responsive { width: 100%; overflow-x: auto; margin: 20px 0; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .content-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 500px; }
+    .content-table th, .content-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    .content-table th { background-color: #f3f4f6; color: #C6007E; font-weight: 700; font-size: 12px; text-transform: uppercase; }
+    
+    .btn-action { display: inline-block; background-color: #C6007E; color: white; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 700; font-size: 15px; margin-top: 15px; transition: background 0.2s; }
+    .btn-action:hover { background-color: #9E005E; }
+
+    @media (max-width: 768px) {
+        .hero-banner { padding: 60px 20px; }
+        .hero-card h1 { font-size: 32px; }
+        .main-container { padding: 0 10px 40px 10px; margin-top: -20px; }
+        .content-card { padding: 24px; }
+        .content-card h2 { font-size: 20px; }
+        .btn-action { display: block; width: 100%; text-align: center; }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<section class="hero-banner">
+    <div class="hero-card">
+        <div class="hero-eyebrow">Passenger Rights</div>
+        <h1>Know your rights</h1>
+        <p>Understand your entitlements under EU Regulation 261/2004, Turkish SHY, and Canadian APPR.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="content-card">
+        <p>Air passenger rights regulations are frameworks established globally to safeguard the interests of travelers. Notable examples include the EU Regulation 261/2004, Turkey's SHY-Passenger Rights Regulation, and Canada's Air Passenger Protection Regulations.</p>
+
+        <h2>EU Regulation 261/2004</h2>
+        <h3>Eligible Cases</h3>
+        <p>EU 261 safeguards passenger rights in cases of:</p>
+        <ul>
+            <li>Flight cancellations</li>
+            <li>Flight delays (3+ hours at final destination)</li>
+            <li>Involuntary denied boarding</li>
+        </ul>
+        <p>and covers flights:</p>
+        <ul>
+            <li>Within the EU by EU or non-EU airlines</li>
+            <li>Arriving in the EU from outside by EU airlines</li>
+            <li>Departing the EU to non-EU countries by EU or non-EU airlines</li>
+        </ul>
+
+        <div class="table-responsive">
+            <table class="content-table">
+                <thead>
+                    <tr>
+                        <th>Route / Airline</th>
+                        <th>The airline is from EU</th>
+                        <th>The airline is not from EU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>From outside EU to outside EU</td><td>No</td><td>No</td></tr>
+                    <tr><td>From outside EU to EU</td><td>Yes</td><td>No</td></tr>
+                    <tr><td>From EU to outside EU</td><td>Yes</td><td>Yes</td></tr>
+                    <tr><td>From EU to EU</td><td>Yes</td><td>Yes</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Compensation Amounts</h3>
+        <p>For flight disruptions under EU law passengers might be entitled to compensation. The amount ranges from €250 to €600 based on the flight distance.</p>
+
+        <a href="{% url 'home' %}" class="btn-action">Check your flight</a>
+
+        <h2>Canadian Air Passenger Protection</h2>
+        <h3>Eligibility and Coverage</h3>
+        <p>These regulations apply to flights involving Canada, including connecting flights. Airlines are classified as large (over 2 million passengers in two preceding years) or small.</p>
+
+        <h3>Compensation Amounts</h3>
+        <p><strong>Large Airline:</strong> 400 CAD (3+ hours), 700 CAD (6+ hours), 1,000 CAD (9+ hours).</p>
+        <p><strong>Small Airline:</strong> 125 CAD (3+ hours), 250 CAD (6+ hours), 500 CAD (9+ hours).</p>
+
+        <a href="{% url 'home' %}" class="btn-action">Check your flight</a>
+
+        <h2>When flights don't qualify</h2>
+        <p>Airlines' obligations are limited or even excluded in cases of unavoidable extraordinary circumstances, also called force majeure, like political instability, meteorological conditions, natural disasters, and security risks.</p>
+        <a href="{% url 'home' %}" class="btn-action">Check flight</a>
+    </div>
+</div>
+{% endblock %}

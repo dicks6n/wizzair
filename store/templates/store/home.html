@@ -1,0 +1,618 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Wizz Air | Cheap Flights & Compensation{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* =========================================
+       HERO — Pure CSS Sky Gradient (No background image)
+       ========================================= */
+    .hero-banner {
+        position: relative;
+        background: linear-gradient(180deg, #3b48c9 0%, #6c65dc 38%, #b78be6 72%, #f3d5ec 100%);
+        padding: 70px 20px 170px 20px;
+        min-height: 430px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    /* Subtle decorative sky glow / wing curve */
+    .hero-banner::before {
+        content: "";
+        position: absolute;
+        top: -120px;
+        right: -120px;
+        width: 520px;
+        height: 520px;
+        background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%);
+        pointer-events: none;
+    }
+    .hero-banner::after {
+        content: "";
+        position: absolute;
+        bottom: -140px;
+        left: -100px;
+        width: 480px;
+        height: 480px;
+        background: radial-gradient(circle, rgba(198,0,126,0.22) 0%, rgba(198,0,126,0) 70%);
+        pointer-events: none;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 5;
+        max-width: 1120px;
+        width: 100%;
+        margin: 0 auto;
+        text-align: center;
+        color: #ffffff;
+    }
+
+    .hero-content h1 {
+        font-size: 46px;
+        font-weight: 800;
+        line-height: 1.12;
+        margin-bottom: 14px;
+        letter-spacing: -0.5px;
+        text-shadow: 0 2px 12px rgba(15, 23, 98, 0.28);
+    }
+
+    .hero-content p {
+        font-size: 18px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.92);
+        max-width: 620px;
+        margin: 0 auto;
+        line-height: 1.45;
+    }
+
+    /* =========================================
+       FLOATING WHITE BOOKING WIDGET CARD
+       ========================================= */
+    .main-container {
+        display: flex;
+        justify-content: center;
+        padding: 0 24px 50px 24px;
+        margin-top: -125px;
+        position: relative;
+        z-index: 10;
+        width: 100%;
+    }
+
+    .calculator-wrapper {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+
+    /* Top Tab Strip like Flights / Holidays / Hotels / Cars */
+    .tab-strip {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        padding-left: 8px;
+        flex-wrap: wrap;
+    }
+
+    .option-btn {
+        background: rgba(255, 255, 255, 0.22);
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        border-bottom: none;
+        padding: 12px 18px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        cursor: pointer;
+        border-radius: 8px 8px 0 0;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .option-btn:hover {
+        background: rgba(255, 255, 255, 0.34);
+    }
+    .option-btn.active {
+        background: #ffffff;
+        color: #C6007E;
+        border-color: #ffffff;
+        box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.08);
+        position: relative;
+        top: 1px;
+    }
+
+    /* White Card Body */
+    .calculator-card {
+        background: #ffffff;
+        width: 100%;
+        padding: 28px 32px 30px;
+        border-radius: 0 10px 10px 10px;
+        box-shadow: 0 14px 38px rgba(7, 18, 100, 0.14);
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-label {
+        text-align: left;
+        font-size: 15px;
+        color: #071264;
+        margin-bottom: 18px;
+        font-weight: 700;
+    }
+
+    /* Input Groups like Origin / Destination / Departure / Return */
+    .input-group {
+        position: relative;
+        margin-bottom: 0;
+    }
+    .input-group input {
+        width: 100%;
+        padding: 15px 16px;
+        border: 1px solid #94a3b8;
+        border-radius: 6px;
+        font-size: 15px;
+        color: #0f172a;
+        outline: none;
+        background: #ffffff;
+        box-sizing: border-box;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-group input::placeholder {
+        color: #64748b;
+        font-weight: 400;
+    }
+    .input-group input:focus {
+        border-color: #C6007E;
+        box-shadow: 0 0 0 2px rgba(198, 0, 126, 0.15);
+    }
+
+    .form-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 14px;
+        width: 100%;
+    }
+    .form-row .input-group {
+        flex: 1;
+    }
+
+    /* Sub-question & pill options */
+    .sub-question {
+        text-align: left;
+        font-size: 13px;
+        color: #334155;
+        margin: 18px 0 10px;
+        font-weight: 700;
+    }
+
+    .button-grid-options {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .sub-option-btn {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        padding: 12px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        cursor: pointer;
+        text-align: center;
+        border-radius: 6px;
+        transition: all 0.15s;
+    }
+    .sub-option-btn:hover {
+        border-color: #C6007E;
+        color: #C6007E;
+        background: #fdf2f9;
+    }
+    .sub-option-btn.active {
+        background: #C6007E;
+        color: #ffffff;
+        border-color: #C6007E;
+        font-weight: 700;
+    }
+
+    .conditional-block { display: none !important; }
+    .conditional-block.active-block { display: block !important; }
+
+    /* Bottom action row */
+    .form-footer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+    }
+
+    .promo-note {
+        font-size: 13px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .promo-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #C6007E;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    /* Wizz Pink CTA Button */
+    .submit-btn {
+        background: #C6007E;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        padding: 15px 34px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 210px;
+    }
+    .submit-btn:hover {
+        background: #a30067;
+    }
+    .submit-btn:active {
+        transform: translateY(1px);
+    }
+
+    /* =========================================
+       BELOW-CARD CONTENT (Like Screenshot)
+       ========================================= */
+    .below-section {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 10px 24px 70px;
+    }
+
+    .below-heading {
+        font-size: 24px;
+        font-weight: 800;
+        color: #071264;
+        margin-bottom: 20px;
+    }
+
+    .offer-banner {
+        background: linear-gradient(90deg, #071264 0%, #16247a 55%, #7e1d6b 100%);
+        border-radius: 14px;
+        padding: 36px 40px;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+    }
+    .offer-banner h2 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+    .offer-banner p {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.85);
+    }
+    .offer-cta {
+        background: #C6007E;
+        color: #ffffff;
+        text-decoration: none;
+        padding: 13px 26px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+        transition: background 0.2s;
+    }
+    .offer-cta:hover {
+        background: #a30067;
+    }
+
+    @media (max-width: 900px) {
+        .hero-content h1 { font-size: 34px; }
+        .calculator-card { padding: 22px 20px; }
+        .form-row { flex-direction: column; gap: 10px; }
+        .button-grid-options { grid-template-columns: repeat(2, 1fr) !important; }
+    }
+
+    @media (max-width: 768px) {
+        .hero-banner { padding: 44px 14px 140px 14px; min-height: 340px; }
+        .hero-content h1 { font-size: 28px; }
+        .hero-content p { font-size: 15px; }
+        .main-container { padding: 0 12px 36px; margin-top: -100px; }
+        .calculator-card { border-radius: 0 0 10px 10px; padding: 18px 16px; }
+        .option-btn { padding: 10px 12px; font-size: 12px; }
+        .submit-btn { width: 100%; }
+        .form-footer-row { flex-direction: column-reverse; align-items: stretch; }
+        .promo-note { justify-content: center; }
+        .below-heading { font-size: 20px; }
+        .offer-banner { padding: 24px 20px; }
+        .offer-banner h2 { font-size: 22px; }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<section class="hero-banner">
+    <div class="hero-content">
+        <h1>Claim up to €600 for disrupted flights</h1>
+        <p>Book with confidence. If your Wizz Air flight was delayed, cancelled, or your baggage was lost, check your compensation in under 2 minutes.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="calculator-wrapper">
+        <!-- Tab Strip -->
+        <div class="tab-strip">
+            <button type="button" class="option-btn active" onclick="showSection('delayed', this)">✈️ Flight Delayed</button>
+            <button type="button" class="option-btn" onclick="showSection('cancelled', this)">🚫 Flight Cancelled</button>
+            <button type="button" class="option-btn" onclick="showSection('connection', this)">🔁 Missed Connection</button>
+            <button type="button" class="option-btn" onclick="showSection('denied', this)">🎫 Denied Boarding</button>
+            <button type="button" class="option-btn" onclick="showSection('baggage', this)">🧳 Baggage Claim</button>
+        </div>
+
+        <!-- White Widget Card -->
+        <div class="calculator-card">
+            <div class="section-label">Check your eligibility for flight compensation</div>
+
+            <form method="POST" id="claim-form" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="claim_type" id="claim_type" value="delayed">
+
+                <input type="hidden" name="delay_duration" id="delay_duration" value="Less than 2 hours">
+                <input type="hidden" name="cancellation_notice" id="cancellation_notice" value="More than 14 days">
+                <input type="hidden" name="alternative_offered" id="alternative_offered" value="Yes">
+                <input type="hidden" name="connection_time" id="connection_time" value="More than 1 hour">
+                <input type="hidden" name="denied_alternative" id="denied_alternative" value="Yes">
+                <input type="hidden" name="baggage_issue_type" id="baggage_issue_type" value="Delayed baggage">
+
+                <!-- 1. FLIGHT DELAYED -->
+                <div id="section-delayed" class="conditional-block active-block">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="from_airport" placeholder="Origin (e.g. London or LHR)" autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="to_airport" placeholder="Destination (e.g. New York or JFK)" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="date" name="flight_date" placeholder="Departure">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="booking_no" placeholder="Booking number">
+                        </div>
+                    </div>
+                    <div class="sub-question">How long was the delay at your final destination?</div>
+                    <div class="button-grid-options" style="grid-template-columns: repeat(4, 1fr);">
+                        <button type="button" class="sub-option-btn active" onclick="pickOption(this, 'delay_duration', 'Less than 2 hours')">Less than 2h</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'delay_duration', '2 to 3 hours')">2 to 3h</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'delay_duration', '3 to 4 hours')">3 to 4h</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'delay_duration', 'More than 4 hours')">More than 4h</button>
+                    </div>
+                </div>
+
+                <!-- 2. FLIGHT CANCELLED -->
+                <div id="section-cancelled" class="conditional-block">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="from_airport_cancelled" placeholder="Origin (e.g. London or LHR)" autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="to_airport_cancelled" placeholder="Destination (e.g. New York or JFK)" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="date" name="flight_date_cancelled">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="airline_cancelled" placeholder="Booking number">
+                        </div>
+                    </div>
+                    <div class="sub-question">How many days before departure were you informed?</div>
+                    <div class="button-grid-options" style="grid-template-columns: repeat(3, 1fr);">
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'cancellation_notice', 'Less than 7 days')">Less than 7 days</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'cancellation_notice', 'Less than 14 days')">Less than 14 days</button>
+                        <button type="button" class="sub-option-btn active" onclick="pickOption(this, 'cancellation_notice', 'More than 14 days')">More than 14 days</button>
+                    </div>
+                    <div class="sub-question">Were you offered an alternative flight?</div>
+                    <div class="button-grid-options" style="grid-template-columns: repeat(2, 1fr);">
+                        <button type="button" class="sub-option-btn active" onclick="pickOption(this, 'alternative_offered', 'Yes')">Yes</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'alternative_offered', 'No')">No</button>
+                    </div>
+                </div>
+
+                <!-- 3. MISSED CONNECTION -->
+                <div id="section-connection" class="conditional-block">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="conn_from" placeholder="Origin (e.g. London or LHR)" autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="conn_middle" placeholder="Connection (e.g. Oslo or OSL)" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="conn_to" placeholder="Final Destination (e.g. New York or JFK)" autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <input type="date" name="conn_date">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="conn_airline" placeholder="Booking number">
+                        </div>
+                    </div>
+                    <div class="sub-question">How much time did you have for the connection?</div>
+                    <div class="button-grid-options" style="grid-template-columns: repeat(3, 1fr);">
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'connection_time', 'Less than 1 hour')">Less than 1h</button>
+                        <button type="button" class="sub-option-btn active" onclick="pickOption(this, 'connection_time', 'More than 1 hour')">More than 1h</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'connection_time', 'Flight already departed')">Already departed</button>
+                    </div>
+                </div>
+
+                <!-- 4. DENIED BOARDING -->
+                <div id="section-denied" class="conditional-block">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="denied_from" placeholder="Origin (e.g. London or LHR)">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="denied_to" placeholder="Destination (e.g. New York or JFK)">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="date" name="denied_date">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="denied_airline" placeholder="Booking number">
+                        </div>
+                    </div>
+                    <div class="sub-question">Were you offered an alternative flight?</div>
+                    <div class="button-grid-options" style="grid-template-columns: repeat(2, 1fr);">
+                        <button type="button" class="sub-option-btn active" onclick="pickOption(this, 'denied_alternative', 'Yes')">Yes</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'denied_alternative', 'No')">No</button>
+                    </div>
+                </div>
+
+                <!-- 5. BAGGAGE CLAIM -->
+                <div id="section-baggage" class="conditional-block">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="baggage_airport" placeholder="Airport where issue occurred" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="date" name="baggage_date">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="baggage_airline" placeholder="Booking number">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" name="pir_number" placeholder="PIR (Property Irregularity Report) Number">
+                        </div>
+                    </div>
+                    <div class="sub-question">What happened to your baggage?</div>
+                    <div class="button-grid-options" id="baggage-options-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <button type="button" class="sub-option-btn active" onclick="pickOption(this, 'baggage_issue_type', 'Delayed baggage')">Delayed</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'baggage_issue_type', 'Damaged baggage')">Damaged</button>
+                        <button type="button" class="sub-option-btn" onclick="pickOption(this, 'baggage_issue_type', 'Lost baggage')">Lost</button>
+                    </div>
+                </div>
+
+                <div class="form-footer-row">
+                    <div class="promo-note">
+                        <span class="promo-badge">%</span>
+                        No upfront fees — you only pay if we win your claim
+                    </div>
+                    <button type="submit" class="submit-btn">Check eligibility &rsaquo;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Below Widget Section matching Wizz Air layout -->
+<section class="below-section">
+    <h2 class="below-heading">Claim direct and fast with Wizz Air</h2>
+    <div class="offer-banner">
+        <div>
+            <h2>Explore your passenger rights</h2>
+            <p>Your compensation is just a few clicks away! Check EU 261/2004 and Canadian APPR entitlements.</p>
+        </div>
+        <a href="{% url 'air_passenger_rights' %}" class="offer-cta">View your rights &rsaquo;</a>
+    </div>
+</section>
+
+<script>
+function showSection(target, btn) {
+    var tabs = document.querySelectorAll('.option-btn');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+    btn.classList.add('active');
+
+    var sections = document.querySelectorAll('.conditional-block');
+    for (var i = 0; i < sections.length; i++) sections[i].classList.remove('active-block');
+
+    var targetSection = document.getElementById('section-' + target);
+    if (targetSection) targetSection.classList.add('active-block');
+
+    var claimType = document.getElementById('claim_type');
+    if (claimType) claimType.value = target;
+}
+
+function pickOption(btn, targetId, value) {
+    var parent = btn.parentElement;
+    var siblings = parent.querySelectorAll('.sub-option-btn');
+    for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove('active');
+    btn.classList.add('active');
+
+    var input = document.getElementById(targetId);
+    if (input) input.value = value;
+}
+
+document.getElementById('claim-form').addEventListener('submit', function(e) {
+    var activeTab = document.getElementById('claim_type').value;
+    var section = document.getElementById('section-' + activeTab);
+    if (!section) return;
+
+    var fromInput = section.querySelector('[name="from_airport"]') ||
+                    section.querySelector('[name="from_airport_cancelled"]') ||
+                    section.querySelector('[name="conn_from"]') ||
+                    section.querySelector('[name="denied_from"]') ||
+                    section.querySelector('[name="baggage_airport"]');
+    var toInput = section.querySelector('[name="to_airport"]') ||
+                  section.querySelector('[name="to_airport_cancelled"]') ||
+                  section.querySelector('[name="conn_middle"]') ||
+                  section.querySelector('[name="denied_to"]');
+    var dateInput = section.querySelector('input[type="date"]');
+    var orderInput = section.querySelector('[name="booking_no"]') ||
+                     section.querySelector('[name="airline_cancelled"]') ||
+                     section.querySelector('[name="conn_airline"]') ||
+                     section.querySelector('[name="denied_airline"]') ||
+                     section.querySelector('[name="baggage_airline"]');
+
+    if (!fromInput || !fromInput.value.trim()) { e.preventDefault(); alert('Please enter the Origin airport.'); fromInput.focus(); return false; }
+    if (!toInput || !toInput.value.trim()) { e.preventDefault(); alert('Please enter the Destination airport.'); toInput.focus(); return false; }
+    if (!dateInput || !dateInput.value) { e.preventDefault(); alert('Please select the Flight Date.'); dateInput.focus(); return false; }
+    if (!orderInput || !orderInput.value.trim()) { e.preventDefault(); alert('Please enter your Booking number.'); orderInput.focus(); return false; }
+
+    var h1 = document.createElement('input'); h1.type = 'hidden'; h1.name = 'from_name'; h1.value = fromInput.value; this.appendChild(h1);
+    var h2 = document.createElement('input'); h2.type = 'hidden'; h2.name = 'from_iata'; h2.value = 'EVT'; this.appendChild(h2);
+    var h3 = document.createElement('input'); h3.type = 'hidden'; h3.name = 'to_name'; h3.value = toInput.value; this.appendChild(h3);
+    var h4 = document.createElement('input'); h4.type = 'hidden'; h4.name = 'to_iata'; h4.value = 'VEN'; this.appendChild(h4);
+
+    return true;
+});
+</script>
+{% endblock %}

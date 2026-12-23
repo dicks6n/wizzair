@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Inbox — Wizz Air{% endblock %}
+
+{% block extra_head %}
+<style>
+    .inbox-shell { display: flex; justify-content: center; padding: 110px 20px 40px; flex: 1; }
+    .inbox-box { background: #fff; width: 100%; max-width: 1100px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.08); overflow: hidden; display: flex; flex-direction: column; height: calc(100vh - 170px); min-height: 460px; border: 1px solid #e5e7eb; }
+
+    .inbox-head { padding: 20px 24px; background: #C6007E; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-shrink: 0; }
+    .inbox-head h1 { font-size: 20px; font-weight: 700; margin: 0; }
+    .inbox-head .count { font-size: 14px; opacity: .8; }
+
+    .inbox-search { padding: 16px; border-bottom: 1px solid #e5e7eb; background: #fdf2f9; flex-shrink: 0; }
+    .inbox-search input { width: 100%; padding: 12px 16px 12px 40px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 15px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4-4'/%3E%3C/svg%3E") no-repeat 14px center; outline: none; transition: border-color 0.2s; }
+    .inbox-search input:focus { border-color: #C6007E; box-shadow: 0 0 0 1px #C6007E; }
+
+    .inbox-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+    .conv { display: flex; gap: 16px; padding: 16px 24px; border-bottom: 1px solid #f0f0f0; text-decoration: none; color: inherit; transition: background .15s; align-items: center; }
+    .conv:hover { background: #f8f9fa; }
+    .conv.unread { background: #fdf2f9; }
+    .conv.unread:hover { background: #fce7f3; }
+
+    .conv .av { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; }
+    .conv .info { flex: 1; min-width: 0; }
+    .conv .info .name { font-size: 16px; font-weight: 600; color: #1a202c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conv.unread .info .name { font-weight: 800; color: #C6007E; }
+    .conv .info .preview { color: #777; font-size: 14px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+    .conv.unread .info .preview { color: #333; font-weight: 500; }
+
+    .conv .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .conv .right .when { font-size: 12px; color: #888; white-space: nowrap; }
+    .conv.unread .right .when { color: #C6007E; font-weight: 700; }
+    .conv .right .badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #C6007E; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .inbox-empty { padding: 60px 20px; text-align: center; color: #888; }
+    .no-results { padding: 40px 20px; text-align: center; color: #888; font-size: 15px; display: none; }
+
+    @media (max-width: 768px) {
+        .inbox-shell { padding: 90px 8px 20px; }
+        .inbox-box { height: calc(100dvh - 130px); border-radius: 0; border: none; }
+        .inbox-head { padding: 16px; }
+        .inbox-head h1 { font-size: 18px; }
+        .conv { padding: 14px 16px; gap: 12px; }
+        .conv .av { width: 44px; height: 44px; font-size: 16px; }
+        .conv .info .name { font-size: 15px; }
+        .conv .info .preview { font-size: 13px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="inbox-shell">
+    <div class="inbox-box">
+        <div class="inbox-head">
+            <h1>Chat Inbox</h1>
+            <span class="count">{{ conversations|length }} conversation{{ conversations|length|pluralize }}</span>
+        </div>
+
+        <div class="inbox-search">
+            <input type="search" id="inbox-search" placeholder="Search conversations…" autocomplete="off">
+        </div>
+
+        <div class="inbox-list" id="inbox-list">
+            {% for c in conversations %}
+            <a class="conv {% if c.staff_unread %}unread{% endif %}"
+               href="{% url 'chat_staff_thread' c.pk %}"
+               data-search="{{ c.display_name|lower }} {{ c.last_preview|lower }}"
+               data-ts="{{ c.last_message_at|date:'c' }}">
+                <div class="av" data-name="{{ c.display_name }}">{{ c.display_name|slice:":1"|upper }}</div>
+                <div class="info">
+                    <div class="name">{{ c.display_name }}</div>
+                    <div class="preview">{{ c.last_preview }}</div>
+                </div>
+                <div class="right">
+                    <span class="when" data-ts="{{ c.last_message_at|date:'c' }}">{{ c.last_message_at|date:"M j, H:i" }}</span>
+                    {% if c.staff_unread %}<span class="badge">{{ c.staff_unread }}</span>{% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <div class="inbox-empty">No conversations yet.</div>
+            {% endfor %}
+            <div class="no-results" id="no-results">No conversations match your search.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const palette = ['#C6007E', '#16a34a', '#3b82f6', '#9333ea', '#0891b2', '#be185d', '#4f46e5', '#f97316'];
+    function hash(str) { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
+    document.querySelectorAll('.av[data-name]').forEach(av => {
+        av.style.background = palette[hash(av.dataset.name || '?') % palette.length];
+    });
+
+    function relative(iso) {
+        const then = new Date(iso); if (isNaN(then)) return null;
+        const now = new Date(), diff = (now - then) / 1000;
+        if (diff < 45) return 'now';
+        if (diff < 3600) return Math.round(diff / 60) + 'm';
+        if (diff < 86400 && now.getDate() === then.getDate()) return then.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const y = new Date(now); y.setDate(now.getDate() - 1);
+        if (then.getDate() === y.getDate() && then.getMonth() === y.getMonth() && then.getFullYear() === y.getFullYear()) return 'Yesterday';
+        if (diff < 604800) return then.toLocaleDateString([], {weekday: 'short'});
+        return then.toLocaleDateString([], {month: 'short', day: 'numeric'});
+    }
+    function refreshTimes() {
+        document.querySelectorAll('.when[data-ts]').forEach(el => {
+            const r = relative(el.dataset.ts); if (r) el.textContent = r;
+        });
+    }
+    refreshTimes();
+    setInterval(refreshTimes, 30000);
+
+    const search = document.getElementById('inbox-search');
+    const noResults = document.getElementById('no-results');
+    search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        let shown = 0;
+        document.querySelectorAll('.conv[data-search]').forEach(row => {
+            const match = !q || row.dataset.search.includes(q);
+            row.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        noResults.style.display = (q && shown === 0) ? 'block' : 'none';
+    });
+})();
+</script>
+{% endblock %}

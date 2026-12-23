@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chat with {{ conversation.display_name }} — Wizz Air{% endblock %}
+
+{% block extra_head %}
+<style>
+    .thread-shell { display: flex; justify-content: center; padding: 120px 20px 40px; }
+    .thread-box { background: #fff; width: 100%; max-width: 780px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.08); display: flex; flex-direction: column; overflow: hidden; height: calc(100vh - 260px); min-height: 480px; border: 1px solid #e5e7eb; }
+
+    .thread-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #C6007E; color: #fff; flex-wrap: wrap; }
+    .thread-head .av { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 16px; }
+    .thread-head .info { flex: 1; min-width: 0; }
+    .thread-head b { font-size: 16px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    .thread-head small { display: block; font-size: 12px; color: #f9a8d4; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .thread-head a.back { color: #fff; text-decoration: none; font-size: 14px; padding: 8px 14px; border-radius: 4px; background: rgba(255,255,255,.1); flex-shrink: 0; font-weight: 500; }
+    .thread-head a.back:hover { background: rgba(255,255,255,.2); }
+
+    .thread-log { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px; background: #fdf2f9; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+    
+    .msg { max-width: 80%; padding: 12px 16px; border-radius: 8px; font-size: 15px; line-height: 1.45; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; }
+    .msg.staff { align-self: flex-end; background: #C6007E; color: #fff; border-bottom-right-radius: 2px; }
+    .msg.customer { align-self: flex-start; background: #fff; color: #333; border-bottom-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.05); border: 1px solid #e5e7eb; }
+    .msg .meta { display: block; font-size: 11px; opacity: .6; margin-top: 6px; text-align: right; }
+
+    .msg .img-wrap { margin-top: 8px; position: relative; display: inline-block; line-height: 0; }
+    .msg img.chat-img { max-width: min(260px, 68vw); max-height: 320px; width: auto; height: auto; border-radius: 6px; display: block; cursor: zoom-in; background: #e5e7eb; }
+    .msg .img-save { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; border: none; display: flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; cursor: pointer; opacity: .9; }
+    .msg .img-save:hover { opacity: 1; background: rgba(0,0,0,.8); }
+    .msg a.file-link { display: inline-block; padding: 8px 12px; border-radius: 4px; color: inherit; text-decoration: none; font-size: 13px; margin-top: 6px; background: rgba(0,0,0,.05); word-break: break-all; }
+    .msg.staff a.file-link { background: rgba(255,255,255,.2); }
+
+    .chat-input-area { background: #fff; border-top: 1px solid #e5e7eb; }
+    .chat-preview { display: none; padding: 10px 16px; background: #fdf2f9; border-bottom: 1px solid #e5e7eb; align-items: center; gap: 10px; font-size: 13px; color: #555; }
+    .chat-preview img { height: 40px; width: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #d1d5db; flex-shrink: 0; }
+    .chat-preview span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-preview button { background: #dc2626; color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; flex-shrink: 0; }
+
+    .thread-input { display: flex; gap: 8px; padding: 16px; align-items: flex-end; }
+    .thread-input textarea { flex: 1; resize: none; padding: 12px 16px; border-radius: 20px; border: 1px solid #d1d5db; font-size: 16px; font-family: inherit; max-height: 120px; min-height: 44px; line-height: 1.4; outline: none; }
+    .thread-input textarea:focus { border-color: #C6007E; }
+    
+    .thread-input .attach { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; background: #f3f4f6; color: #555; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .thread-input .attach input { display: none; }
+    .thread-input .send-btn { border: none; background: #C6007E; color: #fff; width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .thread-input .send-btn:hover { background: #9E005E; }
+
+    .lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.9); display: none; flex-direction: column; }
+    .lightbox.on { display: flex; }
+    .lightbox .lb-bar { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 16px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+    .lightbox .lb-bar a, .lightbox .lb-bar button { background: rgba(255,255,255,.15); color: #fff; border: none; border-radius: 4px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .lightbox .lb-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 12px calc(16px + env(safe-area-inset-bottom, 0px)); min-height: 0; }
+    .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+
+    @media (max-width: 768px) {
+        .thread-shell { padding: 90px 8px 20px; }
+        .thread-box { height: calc(100dvh - 180px); min-height: 400px; border-radius: 0; border: none; }
+        .thread-head { padding: 12px 14px; gap: 8px; }
+        .thread-head .av { width: 36px; height: 36px; font-size: 14px; }
+        .thread-head b { font-size: 15px; }
+        .thread-log { padding: 14px; gap: 8px; }
+        .msg { max-width: 88%; font-size: 14.5px; padding: 10px 14px; }
+        .thread-input { padding: 10px 10px; gap: 6px; }
+        .thread-input textarea { font-size: 16px; padding: 10px 14px; min-height: 42px; }
+        .thread-input .attach, .thread-input .send-btn { width: 42px; height: 42px; font-size: 18px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="thread-shell">
+    <div class="thread-box">
+        <div class="thread-head">
+            <div class="av">{{ conversation.display_name|slice:":1"|upper }}</div>
+            <div class="info">
+                <b>{{ conversation.display_name }}</b>
+                <small>{% if conversation.user %}{{ conversation.user.email }}{% else %}{{ conversation.guest_email|default:"Guest" }}{% endif %}</small>
+            </div>
+            <a href="{% url 'chat_inbox' %}" class="back">← Inbox</a>
+        </div>
+
+        <div class="thread-log" id="thread-log"></div>
+
+        <div class="chat-input-area">
+            <div class="chat-preview" id="chat-preview">
+                <img id="preview-img" src="" alt="Preview">
+                <span id="preview-name">File selected</span>
+                <button type="button" onclick="clearFile()">✕</button>
+            </div>
+
+            <form class="thread-input" id="thread-form" enctype="multipart/form-data">
+                <label class="attach">
+                    📎
+                    <input type="file" name="attachment" id="thread-file" accept="image/*,.pdf" onchange="previewFile(this)">
+                </label>
+                <textarea name="body" id="thread-body" rows="1" placeholder="Reply to {{ conversation.display_name }}…"></textarea>
+                <button type="submit" class="send-btn" id="send-btn">➤</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <div class="lb-bar">
+        <a id="lb-download" href="#" download>⬇ Save</a>
+        <button type="button" id="lb-close">✕ Close</button>
+    </div>
+    <div class="lb-stage"><img id="lb-img" src="" alt="Attachment"></div>
+</div>
+
+<script>
+(function () {
+    const form      = document.getElementById('thread-form');
+    const log       = document.getElementById('thread-log');
+    const fileInput = document.getElementById('thread-file');
+    const bodyInput = document.getElementById('thread-body');
+    const sendBtn   = document.getElementById('send-btn');
+    const preview   = document.getElementById('chat-preview');
+    const previewImg= document.getElementById('preview-img');
+    const previewName = document.getElementById('preview-name');
+    const csrf      = "{{ csrf_token }}";
+    const convId    = {{ conversation.pk }};
+
+    const lightbox  = document.getElementById('lightbox');
+    const lbImg     = document.getElementById('lb-img');
+    const lbDownload= document.getElementById('lb-download');
+
+    let lastId = 0;
+    const seen = new Set();
+    let polling = false;
+
+    function isImage(name, url) { return /\.(jpg|jpeg|png|gif|webp|bmp|heic|avif)$/i.test(name || url || ''); }
+    function nearBottom() { return log.scrollHeight - log.scrollTop - log.clientHeight < 140; }
+
+    function openLightbox(url, name) {
+        lbImg.src = url; lbDownload.href = url; lbDownload.setAttribute('download', name || 'image');
+        lightbox.classList.add('on'); document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() { lightbox.classList.remove('on'); lbImg.src = ''; document.body.style.overflow = ''; }
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox || e.target.classList.contains('lb-stage')) closeLightbox(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    function renderMessage(m) {
+        if (seen.has(m.id)) return;
+        seen.add(m.id);
+        const stick = nearBottom();
+        const isMine = m.sender === 'staff';
+        const div = document.createElement('div');
+        div.className = 'msg ' + (isMine ? 'staff' : 'customer');
+
+        if (m.body) {
+            const b = document.createElement('div');
+            b.textContent = m.body; b.style.whiteSpace = 'pre-wrap'; div.appendChild(b);
+        }
+
+        if (m.attachment) {
+            const url = m.attachment; const name = m.attachment_name || 'file';
+            if (isImage(name, url)) {
+                const wrap = document.createElement('div'); wrap.className = 'img-wrap';
+                const img = document.createElement('img'); img.className = 'chat-img';
+                img.src = url; img.alt = name; img.loading = 'lazy';
+                img.addEventListener('click', () => openLightbox(url, name));
+                const save = document.createElement('a'); save.className = 'img-save';
+                save.href = url; save.title = 'Save image'; save.setAttribute('download', name); save.textContent = '⬇';
+                save.addEventListener('click', (e) => e.stopPropagation());
+                wrap.appendChild(img); wrap.appendChild(save); div.appendChild(wrap);
+            } else {
+                const a = document.createElement('a'); a.className = 'file-link';
+                a.href = url; a.target = '_blank'; a.setAttribute('download', name); a.textContent = '📎 ' + name;
+                div.appendChild(a);
+            }
+        }
+
+        const meta = document.createElement('span'); meta.className = 'meta';
+        meta.textContent = new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        div.appendChild(meta); log.appendChild(div);
+        if (stick) log.scrollTop = log.scrollHeight;
+    }
+
+    async function poll() {
+        if (polling) return; polling = true;
+        try {
+            const r = await fetch(`/staff/chat/${convId}/messages/?since=${lastId}`);
+            const d = await r.json();
+            if (d.ok && d.messages.length) {
+                d.messages.forEach(m => { lastId = Math.max(lastId, m.id); renderMessage(m); });
+            }
+        } catch (_) {} finally { polling = false; }
+    }
+
+    window.previewFile = function(input) {
+        const file = input.files[0];
+        if (file) {
+            preview.style.display = 'flex'; previewName.textContent = file.name;
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = e => { previewImg.src = e.target.result; previewImg.style.display = 'block'; };
+                reader.readAsDataURL(file);
+            } else { previewImg.src = ''; previewImg.style.display = 'none'; }
+        }
+    };
+    window.clearFile = function() { fileInput.value = ''; preview.style.display = 'none'; previewImg.src = ''; };
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = bodyInput.value.trim(); const file = fileInput.files[0];
+        if (!body && !file) return;
+        bodyInput.value = ''; bodyInput.style.height = 'auto'; clearFile(); sendBtn.disabled = true;
+        const fd = new FormData(); if (body) fd.append('body', body); if (file) fd.append('attachment', file);
+        try {
+            await fetch(`/staff/chat/${convId}/send/`, { method: 'POST', headers: {'X-CSRFToken': csrf}, body: fd });
+            await poll();
+        } catch (_) {} finally { sendBtn.disabled = false; }
+    });
+
+    bodyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    bodyInput.addEventListener('input', () => { bodyInput.style.height = 'auto'; bodyInput.style.height = Math.min(bodyInput.scrollHeight, 120) + 'px'; });
+
+    poll(); setInterval(poll, 1500);
+})();
+</script>
+{% endblock %}

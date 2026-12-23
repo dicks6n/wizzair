@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Claims - Wizz Air{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-banner { 
+        position: relative; 
+        background: linear-gradient(135deg, #C6007E 0%, #8A0058 100%);
+        text-align: center; padding: 100px 60px; 
+        min-height: 250px; display: flex; flex-direction: column; 
+        justify-content: center; align-items: center; 
+    }
+    .hero-card { 
+        width: 100%; max-width: 1100px; text-align: left; 
+        position: relative; z-index: 5; margin: 0 auto; 
+    }
+    .hero-card .hero-eyebrow { 
+        color:#f9a8d4; font-size:14px; font-weight: 700; 
+        letter-spacing:1px; text-transform: uppercase; margin-bottom:12px; 
+    }
+    .hero-card h1 { 
+        color:#fff; font-size:42px; font-weight: 800; 
+        line-height:1.15; margin-bottom:16px; 
+    }
+    .hero-card p { 
+        color:rgba(255,255,255,.9); font-size:18px; 
+        line-height:1.5; margin-bottom:0; 
+    }
+
+    .main-container { 
+        display: flex; justify-content: center; 
+        padding: 0 60px 80px 60px; margin-top:-40px; 
+        position: relative; z-index: 6; width: 100%; 
+    }
+    .content-card { 
+        background: #ffffff; width: 100%; max-width: 1100px; 
+        padding: 40px; border-radius: 12px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+        color: #333; margin: 0 auto; 
+        border: 1px solid #e5e7eb;
+    }
+    
+    .content-header { 
+        display: flex; justify-content: space-between; align-items: center; 
+        margin-bottom: 24px; flex-wrap: wrap; gap: 16px; 
+    }
+    .content-header h2 { 
+        font-size: 24px; color: #1a202c; margin: 0; font-weight: 800; 
+    }
+    
+    .btn-new { 
+        display: inline-block; background-color: #C6007E; color: white; 
+        padding: 12px 24px; border-radius: 4px; text-decoration: none; 
+        font-weight: 700; font-size: 15px; transition: background 0.2s; 
+        border: none; cursor: pointer;
+    }
+    .btn-new:hover { background-color: #9E005E; }
+
+    .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .claims-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 800px; }
+    .claims-table th, .claims-table td { 
+        padding: 16px; text-align: left; 
+        border-bottom: 1px solid #e5e7eb; 
+    }
+    .claims-table th { 
+        background-color: #f8f9fa; color: #555; 
+        font-weight: 700; text-transform: uppercase; 
+        font-size: 11px; letter-spacing: 0.5px; 
+    }
+    .claims-table tbody tr:hover { background-color: #f9fafb; }
+    
+    .badge { 
+        display: inline-block; padding: 6px 12px; 
+        border-radius: 4px; font-size: 12px; 
+        font-weight: 700; white-space: nowrap; 
+    }
+    .badge.pending   { background: #fef3c7; color: #92400e; }
+    .badge.eligible  { background: #dbeafe; color: #1e40af; }
+    .badge.approved  { background: #dcfce7; color: #166534; }
+    .badge.rejected  { background: #fee2e2; color: #991b1b; }
+    .badge.cancelled { background: #f1f5f9; color: #475569; }
+
+    .empty-state { padding: 60px 20px; text-align: center; color: #666; }
+    .empty-state h3 { 
+        font-size: 20px; color: #1a202c; 
+        margin-bottom: 8px; font-weight: 800; 
+    }
+    .empty-state p { 
+        font-size: 15px; margin-bottom: 24px; 
+        max-width: 500px; margin-left: auto; margin-right: auto; 
+        line-height: 1.5; 
+    }
+
+    @media (max-width: 1024px) { 
+        .hero-banner { padding: 80px 30px 60px 30px; } 
+        .main-container { padding: 0 30px 60px 30px; } 
+    }
+    @media (max-width: 900px) { 
+        .hero-card h1 { font-size: 32px; } 
+        .content-card { padding: 30px 24px; } 
+    }
+    @media (max-width: 768px) {
+        .hero-banner { padding: 60px 12px 40px 12px; }
+        .hero-card h1 { font-size: 28px; }
+        .hero-card p { font-size: 15px; }
+        .main-container { padding: 0 10px 40px 10px; margin-top: -20px; }
+        .content-card { padding: 20px 16px; }
+        .content-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .content-header h2 { font-size: 20px; }
+        .btn-new { display: block; width: 100%; text-align: center; }
+        .claims-table th, .claims-table td { padding: 12px 10px; font-size: 13px; }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<section class="hero-banner">
+    <div class="hero-card">
+        <div class="hero-eyebrow">Dashboard</div>
+        <h1>My Claims</h1>
+        <p>Track the status of your compensation claims, upload additional documents, or start a new claim.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="content-card">
+        <div class="content-header">
+            <h2>Claim History</h2>
+            <a href="{% url 'home' %}" class="btn-new">+ Start a new claim</a>
+        </div>
+
+        {% if approved_claims or cancelled_claims or pending_claims %}
+        <div class="table-responsive">
+            <table class="claims-table">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Type</th>
+                        <th>Route</th>
+                        <th>Flight Date</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in pending_claims %}
+                    <tr>
+                        <td style="font-weight: 700; color: #C6007E;">{{ c.claim_id|default:"—" }}</td>
+                        <td style="font-weight: 500;">{{ c.get_claim_type_display }}</td>
+                        <td style="font-weight: 500;">{{ c.from_iata|default:"?" }} → {{ c.to_iata|default:"?" }}</td>
+                        <td>{{ c.flight_date|date:"M j, Y"|default:"—" }}</td>
+                        <td>{{ c.created_at|date:"M j, Y" }}</td>
+                        <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
+                        <td style="font-weight: 700; color: #16a34a;">
+                            {% if c.eligible_amount %}€{{ c.eligible_amount }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% for c in approved_claims %}
+                    <tr>
+                        <td style="font-weight: 700; color: #C6007E;">{{ c.claim_id|default:"—" }}</td>
+                        <td style="font-weight: 500;">{{ c.get_claim_type_display }}</td>
+                        <td style="font-weight: 500;">{{ c.from_iata|default:"?" }} → {{ c.to_iata|default:"?" }}</td>
+                        <td>{{ c.flight_date|date:"M j, Y"|default:"—" }}</td>
+                        <td>{{ c.created_at|date:"M j, Y" }}</td>
+                        <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
+                        <td style="font-weight: 700; color: #16a34a;">
+                            {% if c.eligible_amount %}€{{ c.eligible_amount }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% for c in cancelled_claims %}
+                    <tr>
+                        <td style="font-weight: 700; color: #C6007E;">{{ c.claim_id|default:"—" }}</td>
+                        <td style="font-weight: 500;">{{ c.get_claim_type_display }}</td>
+                        <td style="font-weight: 500;">{{ c.from_iata|default:"?" }} → {{ c.to_iata|default:"?" }}</td>
+                        <td>{{ c.flight_date|date:"M j, Y"|default:"—" }}</td>
+                        <td>{{ c.created_at|date:"M j, Y" }}</td>
+                        <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
+                        <td style="font-weight: 700; color: #16a34a;">
+                            {% if c.eligible_amount %}€{{ c.eligible_amount }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No claims yet</h3>
+            <p>You haven't submitted any claims with us. If your flight was delayed or cancelled, you might be owed up to €600.</p>
+            <a href="{% url 'home' %}" class="btn-new">Check your flight</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

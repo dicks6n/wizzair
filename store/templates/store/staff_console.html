@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Console — Wizz Air{% endblock %}
+
+{% block extra_head %}
+<style>
+    .console-shell { max-width: 1400px; margin: 0 auto; padding: 120px 32px 60px; }
+    
+    .console-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; background: #ffffff; border-radius: 8px; margin-bottom: 24px; color: #333; flex-wrap: wrap; gap: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    .console-header .title { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; color: #C6007E; }
+    .console-header .title .dot { width: 10px; height: 10px; background: #16a34a; border-radius: 50%; box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2); animation: pulseDot 2s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2); } 50% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0.1); } }
+    .console-header .meta { font-size: 14px; color: #666; }
+    .console-header .meta strong { color: #C6007E; }
+
+    .card { background: #ffffff; border-radius: 8px; padding: 24px; margin-bottom: 24px; color: #333; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    .card h2 { margin: 0 0 16px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #1a202c; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+
+    .dial-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .dial-row input { flex: 1; min-width: 220px; padding: 14px 16px; background: #fdf2f9; border: 1px solid #d1d5db; border-radius: 4px; color: #333; font-size: 15px; outline: none; font-family: monospace; }
+    .dial-row input:focus { border-color: #C6007E; background: #fff; }
+
+    .btn-call { padding: 14px 24px; border: none; border-radius: 4px; background: #C6007E; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+    .btn-call:hover { background: #9E005E; }
+
+    .btn-reconnect { padding: 8px 16px; border: 1px solid #d1d5db; border-radius: 4px; background: #fff; color: #333; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .btn-reconnect:hover { background: #f3f4f6; }
+
+    .list { list-style: none; padding: 0; margin: 0; }
+    .claim-row { display: grid; grid-template-columns: 140px 1fr auto auto; gap: 16px; align-items: center; padding: 16px; border-radius: 6px; border: 1px solid #f0f0f0; margin-bottom: 8px; background: #fcfcfc; transition: background 0.15s, border-color 0.15s; }
+    .claim-row:hover { background: #fff; border-color: #d1d5db; }
+    .claim-row .id { font-weight: 700; color: #C6007E; font-size: 14px; font-family: monospace; }
+    .claim-row .name { font-weight: 600; color: #333; font-size: 15px; }
+    .claim-row .meta { display: flex; gap: 12px; align-items: center; font-size: 13px; color: #666; flex-wrap: wrap; }
+    /* …continue with .badge styles from your original file unchanged (status colors stay the same)… */
+</style>
+{% endblock %}
